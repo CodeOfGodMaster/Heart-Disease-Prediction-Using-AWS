@@ -1,152 +1,66 @@
-# 💓 Heart Disease Prediction Using AWS - End-to-End Data Pipeline
+# Heart disease prediction with AWS and Python
 
+How does a classifier respond when just one measurement changes? Our team explored this question with a Random Forest model and 13 clinical features. The original notebook reads data from Amazon S3. The companion Streamlit demo runs locally with the CSV in this repository.
 
-## 📌 Project Overview
+**[Run the demo](#run-the-demo)** · **[Inspect the notebook](Randomforest.ipynb)** · **[Review the evaluation](#model-evaluation)**
 
-- **Objective**: To create an **automated, cloud-native ML pipeline** for early detection of heart disease.
-- **Cloud Integration**: AWS (S3, Glue, EC2) + GCP (Vertex AI).
-- **ML Model**: Random Forest classifier with 90.16% accuracy, 0.88 precision, and 0.91 recall.
-- **Interface**: Real-time dashboard using Streamlit on AWS EC2.
+> **Educational use only.** Use fictional examples. The output describes a dataset label and cannot diagnose heart disease or estimate a person’s medical risk.
 
----
+## Two ways to explore the project
 
-## 🏗️ System Architecture
+![The original notebook loads data from Amazon S3. The local workflow removes a duplicate before training and evaluation.](heart-flow.svg)
 
+| Path | What to explore |
+| --- | --- |
+| [Original notebook](Randomforest.ipynb) | Follow the S3 download, feature preparation and classifier training. Running it requires access to the configured S3 object. |
+| [Local demo](demo.py) | Change the example inputs and compare the model’s scores. This version trains directly from the CSV and needs no cloud credentials or saved model. |
 
-![System Architecture](https://github.com/15912315/End-To-End-Data-Pipeline-For-Heart-Disease-Prediction-Using-AWS/blob/3188d30d67d7ef761217fd244ca71a70d486c827/architecture_diagram.jpg)
+## Run the demo
 
+Use Python 3.12. From a terminal on macOS or Linux, run the following commands.
 
+```bash
+git clone https://github.com/CodeOfGodMaster/Heart-Disease-Prediction-Using-AWS.git
+cd Heart-Disease-Prediction-Using-AWS
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run demo.py
+```
 
-## 🚀 Key Features
+Open the local address printed in the terminal. Press **Control + C** to stop the server.
 
-- **Automated ETL Pipeline**: AWS Glue processes raw clinical data with 60% faster preparation time  
-- **Hybrid Cloud Architecture**: Leverages AWS for data processing + Google Cloud for ML  
-- **Real-Time Predictions**: Vertex AI endpoints deliver results in <400ms  
-- **Interactive Dashboard**: Streamlit UI hosted on EC2 for clinical decision support  
-- **Explainable AI**: Feature importance analysis identifies critical risk factors  
+**Try one change.** Leave all other inputs at their defaults and move maximum heart rate from 150 to 100 bpm. In the tested environment, the class 1 score changed from 80% to 69% while the predicted label stayed at 1. This shows how the model’s score can move without crossing its classification threshold.
 
-## 🧩 Stepwise Workflow
+## Model evaluation
 
-A detailed breakdown of the hybrid cloud-based heart disease prediction pipeline:
+The [local CSV](heart%20%281%29.csv) contains 303 rows. Removing one exact duplicate leaves 302 examples. The evaluation compares a 100-tree Random Forest with a baseline that always predicts the most common training label.
 
----
+| Model | Correct predictions | Accuracy |
+| --- | ---: | ---: |
+| Majority class | 164 / 302 | 54.3% |
+| Random Forest | 246 / 302 | 81.5% |
 
-### 🔹 1. Data Ingestion
-- **Source**: Raw clinical datasets (demographics, vitals, diagnostic results)
-- **Storage**: Securely stored in **Amazon S3**
+To reproduce the results, run this command in the same environment.
 
----
+```bash
+python demo.py --evaluate
+```
 
-### 🔹 2. ETL & Preprocessing
-- **Tool**: AWS Glue Studio (visual ETL)
-- **Processes**:
-  - Data Cleaning (missing values, outlier handling)
-  - Transformation (normalization, encoding)
-  - Feature Engineering for clinical relevance
+The evaluation uses five stratified folds with a fixed seed of 42. Each row receives one prediction from a model trained on the other four folds. Of the 56 errors, 33 were label 0 classified as 1 and 23 were label 1 classified as 0.
 
----
+**How to interpret the results.** These are internal cross-validation results on a small dataset. The interactive model uses all 302 rows, so its displayed scores serve a different purpose. External validation and a verified clinical definition of the target would be necessary before considering medical use.
 
-### 🔹 3. Model Training
-- **Platform**: Google Cloud Vertex AI
-- **Algorithms Tested**:
-  - Logistic Regression  
-  - Support Vector Machine (SVM)  
-  - Decision Tree  
-  - **Random Forest** (Best performer)
+<details>
+<summary>Original experiment and project materials</summary>
 
----
+The original notebook compares random seeds on the same test split. That selection can inflate the reported score. The table above uses a separate fixed-seed evaluation. The [original app](app.py) expects a machine-specific model path, so use [demo.py](demo.py) for the local walkthrough.
 
-### 🔹 4. Deployment
-- **Model**: Random Forest Classifier
-- **Endpoint**: Deployed to **Vertex AI Endpoint**
-- **Purpose**: Real-time predictions via scalable API
+[Architecture diagram](architecture_diagram.jpg) · [Project report](ADP%20final12000233.pdf) · [Presentation](Project%20final_presentation.pptx)
 
----
+</details>
 
-### 🔹 5. Inference & UI
-- **Interface**: **Streamlit dashboard** hosted on **AWS EC2**
-- **Features**:
-  - User inputs patient data
-  - Immediate prediction (Low Risk / High Risk)
-  - Explainable results via feature importance
+## Project team
 
----
-
-
-
-## 📊 Performance Metrics
-
-| Metric              | Score   |
-|---------------------|---------|
-| Accuracy            | 90.16%  |
-| Precision           | 0.88    |
-| Recall              | 0.91    |
-| F1-Score            | 0.89    |
-| Cross-Val Accuracy  | 84.8%   |
-
----
-
-## 🛠️ Technical Stack
-
-### AWS Services
-- **S3**: Secure data storage  
-- **Glue**: Automated ETL pipelines  
-- **EC2**: Streamlit dashboard hosting  
-
-### Google Cloud
-- **Vertex AI**: Model training & deployment  
-
-### Machine Learning
-- **Random Forest (Best Performer)**  
-- Logistic Regression, SVM, Decision Trees  
-- Scikit-learn, Pandas, NumPy  
-
-### Visualization
-- Streamlit  
-- Matplotlib  
-- Seaborn  
-
----
-
-## 🧠 Critical Risk Factors Identified
-
-- **Maximum heart rate** (*thalach*)
-- **Chest pain type** (*cp*)
-- **ST depression** (*oldpeak*)
-- **Number of major vessels** (*ca*)
-- **Thalassemia** (*thal*)
-
----
-
-## 📈 Future Enhancements
-
-- Quantum ML integration  
-- Multimodal data (**ECG + EHR + imaging**)  
-- Real-time wearable integration  
-- Explainable AI (**SHAP / LIME**)  
-- Federated learning for privacy  
-
----
-
-## 📚 References
-
-- IEEE Access Papers on Heart Disease Prediction  
-- Google Cloud Vertex AI Documentation  
-- AWS Glue Best Practices  
-- Scikit-learn Random Forest Implementation  
-
----
-
-## 👥 Contributors
-
-- **Akshay Ladha** *(RA2412033010035)*  
-- **Akshay Kumar** *(RA2412033010021)*  
-- **Ritesh Kumar Verma** *(RA2412033010024)*  
-
-> Under the guidance of **Dr. S. Prabakeran**,  
-> SRM Institute of Science and Technology
-
----
-
-
-
+Akshay Ladha, Akshay Kumar and Ritesh Kumar Verma  
+SRM Institute of Science and Technology · Guided by Dr. S. Prabakeran
